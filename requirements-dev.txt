@@ -1,0 +1,4 @@
+# Development dependencies (install after requirements.txt).
+-r requirements.txt
+pytest>=7              # tested: 9.1.1
+gunicorn>=21           # tested: 26.0.0

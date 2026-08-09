@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" data-lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PrevDengue</title>
     <link rel="stylesheet" href="style.css">
-    <!-- CDN do jsPDF para gerar o relatório executivo em PDF -->
+    <!-- jsPDF for the executive PDF report -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
@@ -20,18 +20,22 @@
                 </svg>
                 <div>
                     <h1 class="marca__nome">PrevDengue</h1>
-                    <p class="marca__descricao">Central de Monitoramento Epidemiológico</p>
+                    <p class="marca__descricao" data-i18n="app.subtitle">Central de Monitoramento Epidemiológico</p>
                 </div>
             </div>
 
             <div class="topo__meta">
                 <div class="status">
                     <span class="status__ponto" aria-hidden="true"></span>
-                    <span class="status__texto">Sistema operacional</span>
+                    <span class="status__texto" data-i18n="status.operational">Sistema operacional</span>
                 </div>
                 <div class="relogio">
-                    <span class="rotulo-mini">Última sincronização</span>
+                    <span class="rotulo-mini" data-i18n="clock.label">Última sincronização</span>
                     <time class="relogio__valor" data-relogio>--:--:--</time>
+                </div>
+                <div class="idioma" role="group" aria-label="Language">
+                    <button type="button" class="idioma__btn" data-lang-btn="pt" aria-pressed="true">PT</button>
+                    <button type="button" class="idioma__btn" data-lang-btn="en" aria-pressed="false">EN</button>
                 </div>
             </div>
 
@@ -40,24 +44,24 @@
 
     <main class="container">
 
-        <!-- 01 — Entrada de parâmetros -->
+        <!-- 01 — Input parameters -->
         <section class="painel" aria-labelledby="titulo-parametros">
             <div class="painel__cabecalho">
                 <span class="painel__indice">01</span>
-                <h2 class="painel__titulo" id="titulo-parametros">Parâmetros climáticos da semana</h2>
+                <h2 class="painel__titulo" id="titulo-parametros" data-i18n="params.title">Parâmetros climáticos da semana</h2>
             </div>
 
-            <!-- ⚡ Atalhos de Cenários para o Demo Day -->
+            <!-- Quick scenario shortcuts -->
             <div class="cenarios-rapidos">
-                <span class="cenarios__rotulo">Simulador Rápido:</span>
-                <button class="btn-cenario btn-verde" type="button" onclick="carregarCenario(0, 40, 15)">🟢 Normal</button>
-                <button class="btn-cenario btn-amarelo" type="button" onclick="carregarCenario(30, 55, 24)">🟡 Atenção</button>
-                <button class="btn-cenario btn-vermelho" type="button" onclick="carregarCenario(145, 91, 31.5)">🔴 Surto Crítico</button>
+                <span class="cenarios__rotulo" data-i18n="sim.label">Simulador rápido:</span>
+                <button class="btn-cenario btn-verde" type="button" onclick="carregarCenario(10, 65, 26, 30)">🟢 <span data-i18n="scenario.normal">Normal</span></button>
+                <button class="btn-cenario btn-amarelo" type="button" onclick="carregarCenario(60, 80, 28, 20)">🟡 <span data-i18n="scenario.attention">Atenção</span></button>
+                <button class="btn-cenario btn-vermelho" type="button" onclick="carregarCenario(180, 94, 31, 8)">🔴 <span data-i18n="scenario.critical">Surto crítico</span></button>
             </div>
 
             <div class="grade-campos">
 
-                <!-- Campo 1: Volume de Chuva -->
+                <!-- Rainfall -->
                 <div class="campo">
                     <label class="campo__rotulo" for="chuva">
                         <svg class="campo__icone" viewBox="0 0 24 24" aria-hidden="true">
@@ -66,7 +70,7 @@
                             <path class="campo__gota" d="M13 18.5v2.8"/>
                             <path class="campo__gota" d="M17 18.5v2.2"/>
                         </svg>
-                        Volume de chuva
+                        <span data-i18n="field.rain">Volume de chuva</span>
                     </label>
                     <div class="campo__caixa">
                         <input class="campo__entrada" type="number" id="chuva"
@@ -77,13 +81,13 @@
                            oninput="sincronizarSlider('chuva', this.value)">
                 </div>
 
-                <!-- Campo 2: Umidade Relativa -->
+                <!-- Relative humidity -->
                 <div class="campo">
                     <label class="campo__rotulo" for="umidade">
                         <svg class="campo__icone" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 3.2 C12 3.2 5.5 10.4 5.5 14.6 a6.5 6.5 0 0 0 13 0 C18.5 10.4 12 3.2 12 3.2 Z"/>
                         </svg>
-                        Umidade relativa
+                        <span data-i18n="field.humidity">Umidade relativa</span>
                     </label>
                     <div class="campo__caixa">
                         <input class="campo__entrada" type="number" id="umidade"
@@ -94,14 +98,14 @@
                            oninput="sincronizarSlider('umidade', this.value)">
                 </div>
 
-                <!-- Campo 3: Temperatura Média -->
+                <!-- Mean temperature -->
                 <div class="campo">
                     <label class="campo__rotulo" for="temperatura">
                         <svg class="campo__icone" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/>
                             <path class="campo__mercurio" d="M12 9.5v6"/>
                         </svg>
-                        Temperatura média
+                        <span data-i18n="field.temp">Temperatura média</span>
                     </label>
                     <div class="campo__caixa">
                         <input class="campo__entrada" type="number" id="temperatura"
@@ -112,107 +116,124 @@
                            oninput="sincronizarSlider('temperatura', this.value)">
                 </div>
 
+                <!-- Epidemiological week (seasonality) -->
+                <div class="campo">
+                    <label class="campo__rotulo" for="semana">
+                        <svg class="campo__icone" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 6.5h16v14H4z"/>
+                            <path d="M4 10.5h16"/>
+                            <path class="campo__gota" d="M8 3.5v4"/>
+                            <path class="campo__gota" d="M16 3.5v4"/>
+                        </svg>
+                        <span data-i18n="field.week">Semana epidemiológica</span>
+                    </label>
+                    <div class="campo__caixa">
+                        <input class="campo__entrada" type="number" id="semana"
+                               data-parametro="semana" placeholder="8" min="1" max="53" step="1">
+                        <span class="campo__unidade">/ 53</span>
+                    </div>
+                    <input type="range" class="campo__slider" min="1" max="53" step="1" value="8"
+                           oninput="sincronizarSlider('semana', this.value)">
+                </div>
+
             </div>
 
             <button class="botao" type="button" data-acao="calcular">
-                <span class="botao__texto">Calcular previsão</span>
+                <span class="botao__texto" data-i18n="button.calculate">Calcular previsão</span>
                 <span class="botao__varredura" aria-hidden="true"></span>
             </button>
         </section>
 
-        <!-- 02 — Resultado -->
+        <!-- 02 — Result -->
         <section class="painel" aria-labelledby="titulo-resultado">
             <div class="painel__cabecalho">
                 <span class="painel__indice">02</span>
-                <h2 class="painel__titulo" id="titulo-resultado">Resultado da análise de regressão</h2>
-                
-                <!-- Selo de Acurácia da IA -->
-                <span class="badge-ia" title="Modelo treinado com Random Forest Regressor sobre base histórica do SINAN">
-                     IA Ativa (Random Forest • R²: 0.89)
-                </span>
+                <h2 class="painel__titulo" id="titulo-resultado" data-i18n="result.title">Resultado da análise de regressão</h2>
 
-                <span class="selo" data-selo>aguardando entrada</span>
+                <!-- Model badge — filled from /api/metrics -->
+                <span class="badge-ia" data-badge title="">…</span>
+
+                <span class="selo" data-selo data-i18n="result.awaiting">aguardando entrada</span>
             </div>
 
             <div class="resultado">
                 <div class="resultado__destaque" data-destaque>
                     <output class="resultado__numero" data-numero>0</output>
-                    <span class="resultado__unidade">casos estimados</span>
+                    <span class="resultado__unidade" data-i18n="result.unit">casos estimados</span>
                 </div>
 
                 <div class="resultado__medidor">
-                    <div class="resultado__topo-info" style="display: flex; justify-content: flex-end; margin-bottom: 4px;">
-                        <!-- Botão de Exportar PDF -->
-                        <button class="btn-pdf" type="button" onclick="exportarRelatorioPDF()" title="Baixar Parecer Técnico em PDF">
-                             Baixar Parecer PDF
+                    <div class="resultado__topo-info">
+                        <button class="btn-pdf" type="button" onclick="exportarRelatorioPDF()">
+                            <span data-i18n="pdf.button">Baixar parecer PDF</span>
                         </button>
                     </div>
 
-                    <div class="medidor" role="img" aria-label="Escala de risco epidemiológico">
+                    <div class="medidor" role="img" aria-label="Risk scale">
                         <div class="medidor__preenchimento" data-medidor></div>
                         <span class="medidor__marca" data-posicao="atencao"></span>
                         <span class="medidor__marca" data-posicao="critico"></span>
                     </div>
                     <div class="medidor__legenda">
-                        <span>0</span><span>10k</span><span>30k</span><span>70k+</span>
+                        <span>0</span><span data-escala="atencao">—</span><span data-escala="critico">—</span><span data-escala="max">—</span>
                     </div>
-                    <p class="resultado__parecer" data-parecer aria-live="polite">
+                    <p class="resultado__parecer" data-parecer aria-live="polite" data-i18n="result.prompt">
                         Informe os parâmetros climáticos para gerar a projeção.
                     </p>
                 </div>
             </div>
         </section>
 
-        <!-- Semáforo (Corrigido para a escala em milhares/k) -->
-        <section class="semaforo" aria-label="Classificação de risco">
+        <!-- Risk classification (ranges filled from the model thresholds) -->
+        <section class="semaforo" aria-label="Risk classification">
             <article class="nivel" data-nivel="normal">
                 <div class="nivel__topo">
                     <span class="nivel__indicador" aria-hidden="true"></span>
-                    <h3 class="nivel__nome">Nível normal</h3>
+                    <h3 class="nivel__nome" data-i18n="level.normal.name">Nível normal</h3>
                 </div>
-                <p class="nivel__descricao">Baixo risco de proliferação. Manter rotina de vigilância.</p>
-                <span class="nivel__faixa">&lt; 14k casos</span>
+                <p class="nivel__descricao" data-i18n="level.normal.desc">Baixo risco de proliferação. Manter rotina de vigilância.</p>
+                <span class="nivel__faixa" data-faixa="normal">—</span>
             </article>
 
             <article class="nivel" data-nivel="atencao">
                 <div class="nivel__topo">
                     <span class="nivel__indicador" aria-hidden="true"></span>
-                    <h3 class="nivel__nome">Nível atenção</h3>
+                    <h3 class="nivel__nome" data-i18n="level.attention.name">Nível atenção</h3>
                 </div>
-                <p class="nivel__descricao">Condições favoráveis ao vetor. Intensificar remoção de criadouros.</p>
-                <span class="nivel__faixa">14k a 30k casos</span>
+                <p class="nivel__descricao" data-i18n="level.attention.desc">Condições favoráveis ao vetor. Intensificar remoção de criadouros.</p>
+                <span class="nivel__faixa" data-faixa="atencao">—</span>
             </article>
 
             <article class="nivel" data-nivel="critico">
                 <div class="nivel__topo">
                     <span class="nivel__indicador" aria-hidden="true"></span>
-                    <h3 class="nivel__nome">Alerta crítico</h3>
+                    <h3 class="nivel__nome" data-i18n="level.critical.name">Alerta crítico</h3>
                 </div>
-                <p class="nivel__descricao">Surto projetado. Mobilizar agentes de endemias na Zona Leste.</p>
-                <span class="nivel__faixa">&ge; 30k casos</span>
+                <p class="nivel__descricao" data-i18n="level.critical.desc">Surto projetado. Mobilizar agentes de endemias.</p>
+                <span class="nivel__faixa" data-faixa="critico">—</span>
             </article>
         </section>
 
-        <!-- 03 — Série histórica (Chart.js) -->
+        <!-- 03 — Historical series (real data from /api/series) -->
         <section class="painel" aria-labelledby="titulo-serie">
             <div class="painel__cabecalho">
                 <span class="painel__indice">03</span>
-                <h2 class="painel__titulo" id="titulo-serie">Série histórica: precipitação e casos notificados</h2>
+                <h2 class="painel__titulo" id="titulo-serie" data-i18n="series.title">Série histórica: precipitação e casos notificados</h2>
+                <span class="badge-ia" data-serie-fonte></span>
             </div>
 
-            <figure class="grafico" data-carregado style="border-style: solid; border-color: var(--cor-borda); padding: var(--esp-4);">
-                <!-- Elemento Canvas onde o Chart.js renderiza o gráfico interativo -->
+            <figure class="grafico" style="border-style: solid; border-color: var(--cor-borda); padding: var(--esp-4);">
                 <canvas id="graficoDengue" style="max-height: 380px; width: 100%;"></canvas>
+                <figcaption class="grafico__aviso" data-serie-aviso hidden></figcaption>
             </figure>
         </section>
 
     </main>
 
     <footer class="rodape">
-        <p>Protótipo acadêmico &middot; Dados de demonstração &middot; Não representa informação epidemiológica oficial</p>
+        <p data-i18n="footer.note">Protótipo acadêmico &middot; Não representa informação epidemiológica oficial</p>
     </footer>
 
-    <!-- Bibliotecas e Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>

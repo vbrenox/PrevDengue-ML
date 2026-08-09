@@ -1,336 +1,143 @@
 # PrevDengue
 
-Sistema inteligente de apoio à tomada de decisão para previsão de surtos de dengue baseado em técnicas de Machine Learning e análise de variáveis meteorológicas. O projeto foi desenvolvido como **Minimum Viable Product (MVP)** durante o programa **Rocket de Férias** da **FPFtech Escola Tecnológica**, propondo uma arquitetura preditiva capaz de apoiar órgãos de saúde pública e defesa civil na antecipação de cenários epidemiológicos.
+**Climate-informed dengue nowcasting for Manaus (Amazonas, Brazil).**
 
----
+[![CI](https://github.com/salomaog2t/prevdengue/actions/workflows/ci.yml/badge.svg)](https://github.com/salomaog2t/prevdengue/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
 
-# Visão Geral
+🌐 **English** · [Português](README.pt-BR.md)
 
-O **PrevDengue** consiste em uma plataforma preditiva que integra dados epidemiológicos do **SINAN (Sistema de Informação de Agravos de Notificação)** com informações climáticas para estimar a quantidade de notificações de dengue em semanas epidemiológicas futuras.
-
-A solução utiliza modelos supervisionados de regressão para identificar padrões entre condições meteorológicas e a incidência da doença, permitindo que gestores públicos planejem ações preventivas antes do aumento expressivo de casos.
-
-Entre as principais aplicações encontram-se:
-
-- Planejamento de campanhas preventivas;
-- Apoio à alocação de equipes de vigilância epidemiológica;
-- Dimensionamento de recursos hospitalares;
-- Planejamento de operações de controle vetorial;
-- Apoio à tomada de decisão baseada em dados.
-
----
-
-# Contexto do Projeto
-
-O projeto foi desenvolvido durante o **Rocket de Férias**, programa de imersão tecnológica promovido pela **FPFtech Escola Tecnológica**, como parte das atividades de Hackathon e Demo Day.
-
-O desafio consistiu na construção de um MVP funcional capaz de aplicar técnicas de Ciência de Dados, Engenharia de Software e Machine Learning para solucionar um problema real de saúde pública utilizando dados históricos e variáveis ambientais.
-
----
-
-# Arquitetura da Solução
-
-A arquitetura foi projetada seguindo o princípio de separação de responsabilidades entre processamento analítico e camada de apresentação.
-
-- **Back-end:** responsável pelo processamento dos dados, treinamento do modelo de Machine Learning e disponibilização da API REST.
-- **Front-end:** responsável pela visualização das previsões, gráficos estatísticos e interação com o usuário.
-- **Artefatos:** armazenamento de datasets processados e produtos gerados pelo pipeline analítico.
-
----
-
-## Pipeline da Solução
-
-```mermaid
-graph LR
-
-A[Datasets SINAN + Dados Meteorológicos]
---> B[Pré-processamento]
-
-B --> C[Tratamento e Engenharia de Features]
-
-C --> D[Random Forest Regressor]
-
-D --> E[API REST Flask]
-
-E --> F[Dashboard Web]
-
-F --> G[Relatório Executivo]
-
-G --> H[Semáforo de Alerta para Gestores]
-```
-
----
-
-## Diagrama de Sequência
-
-O diagrama abaixo representa o fluxo completo de comunicação entre a interface Web, a API Flask e o modelo preditivo durante uma solicitação de previsão.
+PrevDengue is a decision-support prototype that estimates weekly dengue
+notifications from meteorological conditions, to help public-health and civil-
+defence teams anticipate epidemic pressure. It began as an MVP during the
+**Rocket de Férias** program at **FPFtech Escola Tecnológica**, and has been
+rebuilt around **real, public data** and **honest, reproducible metrics**.
 
 <p align="center">
-<img src="docs/Diagrama-Sequencia.png" width="900">
+  <img src="docs/dashboard.png" width="900" alt="PrevDengue dashboard">
 </p>
 
----
+> ⚠️ **Academic prototype.** Predictions are illustrative and are **not** official
+> epidemiological guidance. Dengue is genuinely hard to predict from climate
+> alone — see [Honest metrics](#honest-metrics).
 
-# Arquitetura dos Componentes
+## Why this project is different
 
-```text
-                        Front-end
-                  HTML • CSS • JavaScript
-                            │
-                            ▼
-                    Requisições HTTP
-                            │
-                            ▼
-                     API REST (Flask)
-                            │
-             ┌──────────────┴──────────────┐
-             ▼                             ▼
-     Pré-processamento             Modelo Random Forest
-             │                             │
-             └──────────────┬──────────────┘
-                            ▼
-                     Predição de Casos
-                            │
-                            ▼
-                Dashboard e Relatório PDF
+Most student dengue demos quietly invent their climate data. This one does not:
+
+- **Real data, two official sources.** Case counts come from **InfoDengue**
+  (Brazil's SINAN-based system); rainfall, temperature and humidity come from
+  **NASA POWER**. They are merged by epidemiological week. No fabricated inputs.
+- **No target leakage.** Every feature is meteorological or calendar-based —
+  never derived from the case count it predicts.
+- **Honest evaluation.** A chronological hold-out (train on the past, test on the
+  future) plus time-series cross-validation. Scores are written to
+  `metrics.json`; the dashboard reads them live instead of hard-coding a number.
+- **Fully reproducible & offline-friendly.** One command fetches real data; a
+  clearly-labelled synthetic sample lets everything run without internet.
+
+## Quickstart (offline, ~1 minute)
+
+No internet or API keys needed — uses the labelled synthetic sample.
+
+```bash
+git clone https://github.com/salomaog2t/prevdengue.git
+cd prevdengue
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+make setup            # install the package + dev tools
+make sample           # generate the offline synthetic dataset
+make train            # train the model, write artifacts/metrics.json
+make api              # serve the API at http://127.0.0.1:5000
 ```
 
----
+Then open `frontend/index.html` in a browser (or serve it with any static
+server). The dashboard talks to the API on `localhost:5000`.
 
-# Pilha Tecnológica
+## Using real data
 
-## Back-end
-
-- Python
-- Flask
-- Flask-CORS
-- Pandas
-- NumPy
-- Scikit-Learn
-
-## Machine Learning
-
-- Random Forest Regressor
-
-## Front-end
-
-- HTML5
-- CSS3
-- JavaScript (ES6+)
-- Chart.js
-
-## Geração de Relatórios
-
-- jsPDF
-
-## Ferramentas Auxiliares
-
-- Matplotlib
-- Git
-- GitHub
-
----
-
-# Metodologia de Machine Learning
-
-O núcleo analítico do PrevDengue foi desenvolvido utilizando técnicas de aprendizado supervisionado para modelar relações não lineares entre fatores meteorológicos e a incidência histórica de dengue.
-
-## Modelo Utilizado
-
-O algoritmo adotado foi o **Random Forest Regressor**, disponibilizado pela biblioteca **Scikit-Learn**.
-
-A escolha ocorreu devido às seguintes características:
-
-- elevada capacidade de generalização;
-- robustez contra overfitting;
-- boa interpretação estatística;
-- capacidade de modelar relações não lineares;
-- desempenho consistente em problemas de regressão multivariada.
-
----
-
-## Pipeline de Dados
-
-O processo analítico é composto pelas seguintes etapas:
-
-1. Importação dos registros históricos do SINAN;
-2. Integração com dados meteorológicos;
-3. Limpeza e tratamento das informações;
-4. Construção das variáveis de entrada;
-5. Treinamento do modelo;
-6. Inferência sob demanda através da API Flask.
-
----
-
-## Validação Estatística
-
-O desempenho do modelo foi avaliado utilizando métricas de regressão.
-
-**Coeficiente de Determinação**
-
-```text
-R² = 0.95
+```bash
+make data             # download real InfoDengue + NASA POWER data (needs internet)
+make train            # retrain on the real dataset
+make chart            # optional: render the rainfall-vs-cases chart
 ```
 
-O resultado demonstra elevada capacidade do modelo em explicar a variabilidade dos dados históricos utilizados durante o treinamento.
+`make data` writes `backend/data/processed/dengue_climate_manaus.csv`; `make
+train` then trains on it automatically and records honest metrics.
 
----
+## Honest metrics
 
-# Artefato Gerado pelo Pipeline
+The dashboard badge shows the **live** metric from `metrics.json`, and labels the
+data source. Two very different numbers, kept distinct on purpose:
 
-Durante a etapa de processamento e treinamento do modelo, o sistema gera automaticamente um gráfico estatístico contendo a série histórica utilizada na análise preditiva. Esse artefato auxilia na validação visual dos dados processados e na interpretação do comportamento epidemiológico ao longo do período analisado.
+- **On the synthetic sample** the pipeline cleanly recovers the injected signal
+  (high R²). That is a *sanity check of the code*, not a claim about the world —
+  the badge marks it `demo (synthetic data)`.
+- **On real data**, weekly dengue is only partly explained by climate. Expect a
+  **modest, honest baseline** (early experiments landed around **R² ≈ 0.27**);
+  seasonality and a ~4-week climate **lag** are what move the needle (run `make
+  lag` to see the study). Reproduce the exact figure with `make data && make
+  train` — it is written to `artifacts/metrics.json`, not hard-coded here.
+
+This honesty is the point: an inflated R² is easy to fake and easy for a reviewer
+to catch.
+
+## How it works
+
+The three climate variables drive the vector's biology:
+
+| Variable | Unit | Biological role |
+|----------|------|-----------------|
+| Rainfall | mm | Creates standing-water breeding sites for *Aedes aegypti*. |
+| Relative humidity | % | Raises adult-mosquito survival and dispersal. |
+| Mean temperature | °C | Speeds the vector's development and viral replication. |
+
+Add **seasonality** (week of year) and an optional **lag**, feed a
+`RandomForestRegressor`, and classify the result into a data-driven traffic-light
+(normal / attention / critical).
+
+- Architecture & API reference → [`docs/architecture.md`](docs/architecture.md)
+- Data sources & licensing → [`docs/data-sources.md`](docs/data-sources.md)
 
 <p align="center">
-    <img src="backend/artefatos/grafico_dengue.png" alt="Gráfico gerado pelo pipeline de Machine Learning" width="900">
+  <img src="docs/sample-series.png" width="760" alt="Rainfall vs cases (synthetic sample)">
 </p>
 
----
+## Project structure
 
-# Dicionário das Variáveis Climáticas
-
-As previsões são fundamentadas em três variáveis meteorológicas que influenciam diretamente o ciclo biológico do vetor *Aedes aegypti*.
-
-| Variável | Unidade | Impacto Biológico |
-|----------|---------|-------------------|
-| Volume de Chuva | mm | Favorece a formação de criadouros e reservatórios de água parada para oviposição. |
-| Umidade Relativa | % | Aumenta a sobrevivência, longevidade e dispersão do mosquito adulto. |
-| Temperatura Média | °C | Acelera o metabolismo do vetor, reduz o ciclo de desenvolvimento e favorece a replicação viral. |
-
----
-
-# Estrutura do Projeto
-
-```text
-PREVDENGUE-MACHINELEARNING/
-│
+```
+prevdengue/
 ├── backend/
-│   │
-│   ├── artefatos/
-│   │   ├── dados_clima_dengue.csv
-│   │   └── grafico_dengue.png
-│   │
-│   ├── dataset/
-│   │   ├── DENGBR25.csv
-│   │   └── DENGBR26.csv
-│   │
-│   └── scripts/
-│       ├── api.py
-│       ├── gerar_grafico.py
-│       ├── modelo_preditivo.py
-│       └── processar_sinan.py
-│
-├── docs/
-│   └── Diagrama-Sequencia.png
-│
-├── frontend/
-│   ├── index.html
-│   ├── script.js
-│   └── style.css
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
+│   ├── prevdengue/     config · data · features · model · sample · api
+│   ├── scripts/        CLI wrappers (fetch, train, tune_lag, chart, api …)
+│   ├── data/           raw · processed · sample (synthetic, committed)
+│   └── tests/          pytest suite
+├── frontend/           bilingual dashboard (HTML/CSS/JS · Chart.js · jsPDF)
+├── docs/               architecture, data sources, diagrams, images
+├── pyproject.toml · requirements*.txt · Makefile · .github/workflows/ci.yml
+└── README.md · README.pt-BR.md · CONTRIBUTING.md · CHANGELOG.md · LICENSE
 ```
 
----
+## Tech stack
 
-# Guia de Instalação
+Python · Flask · scikit-learn · pandas · NumPy · joblib · Matplotlib ·
+HTML5/CSS3/JS (ES6+) · Chart.js · jsPDF · GitHub Actions.
 
-## Clonar o Repositório
+## Roadmap
 
-```bash
-git clone https://github.com/seu-usuario/PREVDENGUE-MACHINELEARNING.git
+- Exact Brazilian epidemiological-week alignment (currently ISO-week approximation).
+- Integrate the Rio Negro flood-pulse (ANA/HidroWeb) as an extra feature.
+- Serve the lagged forecasting model with rolling historical context.
+- Add more municipalities via their IBGE geocodes.
+- Model comparison (gradient boosting, Poisson/负binomial regression) and
+  probabilistic intervals.
 
-cd PREVDENGUE-MACHINELEARNING
-```
+## Acknowledgements
 
----
+Built during the **Rocket de Férias** program at **FPFtech Escola Tecnológica**.
+Data by **InfoDengue** (Fiocruz & FGV) and **NASA POWER** (NASA LaRC).
 
-## Instalar Dependências
+## License
 
-```bash
-pip install -r requirements.txt
-```
-
-ou
-
-```bash
-pip install flask flask-cors pandas numpy scikit-learn matplotlib
-```
-
----
-
-## Inicializar a API
-
-```bash
-cd backend/scripts
-
-python api.py
-```
-
-Após a inicialização, a API estará disponível em:
-
-```text
-http://127.0.0.1:5000/prever
-```
-
-Durante a inicialização são executadas automaticamente as seguintes etapas:
-
-- carregamento dos datasets;
-- tratamento dos dados;
-- treinamento do modelo Random Forest;
-- disponibilização da API REST.
-
----
-
-## Executar a Interface Web
-
-Abra o arquivo:
-
-```text
-frontend/index.html
-```
-
-ou utilize uma extensão como **Live Server** no Visual Studio Code.
-
----
-
-# Organização dos Componentes
-
-| Diretório | Responsabilidade |
-|------------|------------------|
-| backend/dataset | Bases de dados epidemiológicas originais |
-| backend/artefatos | Dados tratados e gráficos gerados |
-| backend/scripts | Pipeline de processamento, treinamento e API |
-| frontend | Dashboard Web |
-| docs | Diagramas e documentação técnica |
-
----
-
-# Objetivo Técnico
-
-Demonstrar a aplicação integrada de Engenharia de Software, Ciência de Dados e Machine Learning no desenvolvimento de um sistema preditivo para apoio à tomada de decisão em saúde pública, utilizando uma arquitetura modular baseada em API REST e modelos supervisionados de regressão.
-
----
-
-# Competências Demonstradas
-
-O desenvolvimento deste projeto evidencia conhecimentos práticos em:
-
-- Engenharia de Software;
-- Arquitetura de Sistemas;
-- Ciência de Dados;
-- Machine Learning;
-- Engenharia de Features;
-- Desenvolvimento de APIs REST;
-- Desenvolvimento Web Full Stack;
-- Visualização de Dados;
-- Integração entre Back-end e Front-end;
-- Processamento e tratamento de dados epidemiológicos.
-
----
-
-# Licença
-
-Este projeto foi desenvolvido exclusivamente para fins acadêmicos e demonstração técnica durante o programa Rocket de Férias da FPFtech Escola Tecnológica.
-````
+[MIT](LICENSE). Model outputs are an academic prototype, not official
+epidemiological guidance.

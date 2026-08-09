@@ -783,3 +783,46 @@ body {
     background: rgba(255, 255, 255, 0.05);
     border-color: var(--cor-texto);
 }
+
+/* ---------- Language toggle ---------- */
+.idioma {
+    display: inline-flex;
+    border: 1px solid var(--cor-borda);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.idioma__btn {
+    background: var(--cor-superficie-alta);
+    color: var(--cor-texto-suave);
+    border: none;
+    padding: 6px 11px;
+    font-family: var(--fonte-dados);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background var(--transicao-rapida), color var(--transicao-rapida);
+}
+
+.idioma__btn + .idioma__btn { border-left: 1px solid var(--cor-borda); }
+
+.idioma__btn--ativo {
+    background: var(--cor-atencao);
+    color: #1a1a20;
+}
+
+/* ---------- Synthetic / offline badge state ---------- */
+.badge-ia--demo {
+    background: rgba(255, 193, 7, 0.12);
+    color: var(--cor-atencao);
+    border-color: rgba(255, 193, 7, 0.4);
+}
+
+/* ---------- Chart offline notice ---------- */
+.grafico__aviso {
+    color: var(--cor-texto-fraco);
+    font-size: .85rem;
+    text-align: center;
+    padding: var(--esp-4);
+}
