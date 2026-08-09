@@ -13,10 +13,11 @@ from pathlib import Path
 # --------------------------------------------------------------------------- #
 # Paths (resolved from this file, never from the current working directory)
 # --------------------------------------------------------------------------- #
-PACKAGE_DIR = Path(__file__).resolve().parent          # backend/prevdengue
-BACKEND_DIR = PACKAGE_DIR.parent                        # backend
-REPO_ROOT = BACKEND_DIR.parent                          # repository root
+PACKAGE_DIR = Path(__file__).resolve().parent  # backend/prevdengue
+BACKEND_DIR = PACKAGE_DIR.parent  # backend
+REPO_ROOT = BACKEND_DIR.parent  # repository root
 
+FRONTEND_DIR = REPO_ROOT / "frontend"
 DATA_DIR = BACKEND_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"
 PROCESSED_DIR = DATA_DIR / "processed"
@@ -29,6 +30,8 @@ SAMPLE_DATASET_PATH = SAMPLE_DIR / "dengue_climate_manaus_sample.csv"
 MODEL_PATH = ARTIFACTS_DIR / "model.joblib"
 METRICS_PATH = ARTIFACTS_DIR / "metrics.json"
 CHART_PATH = ARTIFACTS_DIR / "series_chart.png"
+COMPARISON_PATH = ARTIFACTS_DIR / "comparison.json"
+COMPARISON_CHART_PATH = ARTIFACTS_DIR / "model_comparison.png"
 
 
 def ensure_dirs() -> None:
@@ -42,8 +45,8 @@ def ensure_dirs() -> None:
 # --------------------------------------------------------------------------- #
 CITY_NAME = "Manaus"
 STATE = "AM"
-IBGE_GEOCODE = 1302603          # 7-digit IBGE municipality code (InfoDengue key)
-LATITUDE = -3.10               # NASA POWER point query
+IBGE_GEOCODE = 1302603  # 7-digit IBGE municipality code (InfoDengue key)
+LATITUDE = -3.10  # NASA POWER point query
 LONGITUDE = -60.02
 
 # --------------------------------------------------------------------------- #
@@ -58,7 +61,7 @@ NASA_POWER_URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
 # The canonical (tidy) column names produced by the data pipeline.
 TARGET = "casos_dengue"
 CLIMATE_COLUMNS = ["chuva_mm", "umidade_pct", "temp_c"]
-WEEK_COLUMN = "semana_epi"      # epidemiological week, YYYYWW (e.g. 202401)
+WEEK_COLUMN = "semana_epi"  # epidemiological week, YYYYWW (e.g. 202401)
 
 # The interactive/serving contract: the three climate values a user can supply
 # for a given week, plus seasonality (week-of-year, derived from the calendar).
@@ -73,7 +76,7 @@ SERVING_FEATURES = [*CLIMATE_COLUMNS, SEASONALITY_FEATURE]
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
 N_ESTIMATORS = 300
-MAX_DEPTH = 8                   # cap depth to curb overfitting on a small series
+MAX_DEPTH = 8  # cap depth to curb overfitting on a small series
 
 # --------------------------------------------------------------------------- #
 # Risk classification
@@ -81,7 +84,7 @@ MAX_DEPTH = 8                   # cap depth to curb overfitting on a small serie
 # Thresholds are DATA-DRIVEN: they are computed from the empirical distribution
 # of weekly cases at training time (see model.compute_risk_thresholds) and stored
 # in metrics.json. These defaults are only a fallback when no model is trained.
-RISK_QUANTILES = (0.60, 0.85)   # attention >= p60, critical >= p85
+RISK_QUANTILES = (0.60, 0.85)  # attention >= p60, critical >= p85
 DEFAULT_RISK_THRESHOLDS = {"attention": 150, "critical": 400}
 
 

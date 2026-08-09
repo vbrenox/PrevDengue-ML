@@ -15,7 +15,6 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless backend for CI/servers
 import matplotlib.pyplot as plt  # noqa: E402
-
 from prevdengue import config, data  # noqa: E402
 
 

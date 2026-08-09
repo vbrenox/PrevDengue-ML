@@ -1,0 +1,30 @@
+name: "✨ Feature request"
+description: Suggest an improvement or new capability.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What are you trying to do, and what's missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Data pipeline
+        - Model / evaluation
+        - API
+        - Dashboard / frontend
+        - Docs
+        - Other
+    validations:
+      required: false

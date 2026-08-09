@@ -32,12 +32,24 @@ Muitas demonstrações estudantis de dengue inventam os dados climáticos. Esta 
 - **Sem vazamento do alvo.** Toda variável é meteorológica ou de calendário —
   nunca derivada do número de casos que se quer prever.
 - **Avaliação honesta.** Validação cronológica (treina no passado, testa no
-  futuro) e validação cruzada temporal. Os resultados são gravados em
-  `metrics.json`; o painel os lê ao vivo, sem número "chumbado".
-- **Reprodutível e amigável offline.** Um comando baixa dados reais; uma amostra
-  sintética claramente rotulada permite rodar tudo sem internet.
+  futuro), validação cruzada temporal e comparação explícita com uma **linha de
+  base sazonal-ingênua** — um modelo só se justifica se a superar.
+- **Incerteza, não falsa precisão.** Cada previsão traz uma faixa de 80% a partir
+  da dispersão entre as árvores da floresta (no painel e no PDF).
+- **Reprodutível e 100% offline.** Um comando baixa dados reais; uma amostra
+  sintética rotulada e bibliotecas JS embutidas (sem CDN) permitem rodar tudo —
+  pipeline, API e painel — sem nenhuma internet.
 
-## Início rápido (offline, ~1 minuto)
+## Início rápido
+
+### Opção A — Docker (um comando)
+
+```bash
+docker compose up          # constrói, treina na amostra sintética e sobe tudo
+# depois abra http://localhost:5000/
+```
+
+### Opção B — local (Python)
 
 Sem internet e sem chaves de API — usa a amostra sintética rotulada.
 
@@ -48,11 +60,12 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 make setup            # instala o pacote + ferramentas de dev
 make sample           # gera o conjunto sintético offline
 make train            # treina o modelo e grava artifacts/metrics.json
-make api              # sobe a API em http://127.0.0.1:5000
+make api              # sobe API + painel em http://127.0.0.1:5000
 ```
 
-Depois, abra `frontend/index.html` no navegador (ou sirva com qualquer servidor
-estático). O painel conversa com a API em `localhost:5000`.
+Abra **http://127.0.0.1:5000/** — o Flask serve o painel na mesma origem da API.
+(Também é possível abrir `frontend/index.html` diretamente; ele recorre à API em
+`localhost:5000`.)
 
 ## Usando dados reais
 
@@ -93,11 +106,20 @@ As três variáveis climáticas governam a biologia do vetor:
 | Temperatura média | °C | Acelera o desenvolvimento do vetor e a replicação viral. |
 
 Some **sazonalidade** (semana do ano) e uma **defasagem** opcional, alimente um
-`RandomForestRegressor` e classifique o resultado num semáforo orientado por dados
-(normal / atenção / crítico).
+`RandomForestRegressor`, anexe uma **faixa de incerteza de 80%** e classifique o
+resultado num semáforo orientado por dados (normal / atenção / crítico).
+
+A floresta aleatória não é assumida como a melhor — ela é **comparada** com uma
+linha de base sazonal-ingênua, regressão ridge e gradient boosting no mesmo
+protocolo honesto (`python backend/scripts/evaluate_models.py`):
+
+<p align="center">
+  <img src="docs/model-comparison.png" width="620" alt="Comparação de modelos (amostra sintética)">
+</p>
 
 - Arquitetura e referência da API → [`docs/architecture.md`](docs/architecture.md)
 - Fontes de dados e licenciamento → [`docs/data-sources.md`](docs/data-sources.md)
+- Cartão do modelo (uso, limitações, ética) → [`docs/model-card.md`](docs/model-card.md)
 
 <p align="center">
   <img src="docs/sample-series.png" width="760" alt="Chuva x casos (amostra sintética)">
@@ -108,20 +130,22 @@ Some **sazonalidade** (semana do ano) e uma **defasagem** opcional, alimente um
 ```
 prevdengue/
 ├── backend/
-│   ├── prevdengue/     config · data · features · model · sample · api
-│   ├── scripts/        wrappers de CLI (fetch, train, tune_lag, chart, api …)
+│   ├── prevdengue/     config · data · features · model · baselines · evaluation · sample · api
+│   ├── scripts/        wrappers de CLI (fetch, train, tune_lag, evaluate_models, chart, api …)
 │   ├── data/           raw · processed · sample (sintética, versionada)
 │   └── tests/          testes pytest
-├── frontend/           painel bilíngue (HTML/CSS/JS · Chart.js · jsPDF)
-├── docs/               arquitetura, fontes de dados, diagramas, imagens
-├── pyproject.toml · requirements*.txt · Makefile · .github/workflows/ci.yml
-└── README.md · README.pt-BR.md · CONTRIBUTING.md · CHANGELOG.md · LICENSE
+├── frontend/           painel bilíngue + JS embutido (sem CDN)
+├── docs/               arquitetura, fontes de dados, cartão do modelo, imagens
+├── Dockerfile · docker-compose.yml       execução com um comando
+├── pyproject.toml · requirements*.txt · Makefile · .pre-commit-config.yaml
+├── .github/            workflow de CI, modelos de issue/PR
+└── README.md · README.pt-BR.md · CONTRIBUTING.md · CHANGELOG.md · CITATION.cff · LICENSE
 ```
 
 ## Tecnologias
 
-Python · Flask · scikit-learn · pandas · NumPy · joblib · Matplotlib ·
-HTML5/CSS3/JS (ES6+) · Chart.js · jsPDF · GitHub Actions.
+Python · Flask · scikit-learn · pandas · NumPy · joblib · Matplotlib · gunicorn ·
+Docker · ruff · pytest · HTML5/CSS3/JS (ES6+) · Chart.js · jsPDF · GitHub Actions.
 
 ## Roadmap
 
@@ -130,8 +154,7 @@ HTML5/CSS3/JS (ES6+) · Chart.js · jsPDF · GitHub Actions.
 - Integrar o pulso de cheia do Rio Negro (ANA/HidroWeb) como variável extra.
 - Servir o modelo com defasagem usando contexto histórico contínuo.
 - Adicionar mais municípios via geocódigo IBGE.
-- Comparar modelos (gradient boosting, regressão de Poisson/binomial negativa) e
-  intervalos probabilísticos.
+- Explorar modelos de contagem (Poisson / binomial negativa) e intervalos conformais.
 
 ## Agradecimentos
 

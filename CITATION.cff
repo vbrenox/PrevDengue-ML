@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use PrevDengue in your work, please cite it as below."
+title: "PrevDengue: climate-informed dengue nowcasting for Manaus"
+abstract: >-
+  An open, reproducible prototype that joins official weekly dengue notifications
+  (InfoDengue) with real meteorology (NASA POWER) to estimate dengue incidence,
+  with honest, cross-validated metrics and a bilingual dashboard.
+type: software
+authors:
+  - given-names: Salomão
+    family-names: Gomes
+    alias: salomaog2t
+version: 1.1.0
+date-released: 2026-01-01
+license: MIT
+repository-code: "https://github.com/salomaog2t/prevdengue"
+keywords:
+  - dengue
+  - epidemiology
+  - machine-learning
+  - public-health
+  - nowcasting
+  - brazil

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from prevdengue.api import create_app
 
 
@@ -37,6 +36,14 @@ def test_predict_happy_path(client):
     assert isinstance(body["cases"], int)
     assert body["level"] in {"normal", "attention", "critical"}
     assert body["model"]["data_source"] == "synthetic:sample"
+    # Uncertainty band is present and brackets the point estimate.
+    assert body["interval"]["low"] <= body["cases"] <= body["interval"]["high"]
+
+
+def test_series_endpoint_returns_aligned_arrays(client):
+    body = client.get("/api/series").get_json()
+    assert len(body["weeks"]) == len(body["cases"]) == len(body["rainfall_mm"])
+    assert body["data_source"].startswith(("real", "synthetic"))
 
 
 def test_predict_rejects_empty_payload(client):

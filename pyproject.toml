@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prevdengue"
-version = "1.0.0"
+version = "1.1.0"
 description = "Climate-informed dengue nowcasting for Manaus (Amazonas, Brazil)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -29,7 +29,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "gunicorn>=21"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.6", "gunicorn>=21"]
 
 [project.urls]
 Homepage = "https://github.com/salomaog2t/prevdengue"
@@ -44,3 +44,14 @@ include = ["prevdengue*"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts set the matplotlib backend before importing pyplot (intentional E402).
+"backend/scripts/*" = ["E402"]

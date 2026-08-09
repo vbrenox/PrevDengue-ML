@@ -30,11 +30,7 @@ def generate(start_year: int = 2018, end_year: int = 2024, seed: int = 42) -> pd
     """Return a synthetic weekly dataset with the canonical columns."""
     rng = np.random.default_rng(seed)
 
-    weeks = [
-        year * 100 + week
-        for year in range(start_year, end_year + 1)
-        for week in range(1, 53)
-    ]
+    weeks = [year * 100 + week for year in range(start_year, end_year + 1) for week in range(1, 53)]
     week_of_year = np.array([w % 100 for w in weeks])
 
     # Wet-season index: peaks around epidemiological week 10 (Feb-Mar in Manaus).
@@ -54,12 +50,12 @@ def generate(start_year: int = 2018, end_year: int = 2024, seed: int = 42) -> pd
 
     intensity = (
         30
-        + 1.1 * chuva              # current rainfall
-        + 3.0 * (umidade - 76)     # current humidity
-        + 6.0 * (temp - 27)        # current temperature
-        + 1.6 * chuva_lag          # rainfall ~4 weeks earlier
-        + 2.0 * (umid_lag - 76)    # humidity ~4 weeks earlier
-        + 220 * season             # annual seasonality
+        + 1.1 * chuva  # current rainfall
+        + 3.0 * (umidade - 76)  # current humidity
+        + 6.0 * (temp - 27)  # current temperature
+        + 1.6 * chuva_lag  # rainfall ~4 weeks earlier
+        + 2.0 * (umid_lag - 76)  # humidity ~4 weeks earlier
+        + 220 * season  # annual seasonality
     )
     intensity = np.clip(intensity, 5, None)
     casos = rng.poisson(intensity)

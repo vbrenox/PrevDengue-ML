@@ -14,8 +14,6 @@ only — never of :data:`prevdengue.config.TARGET`.
 
 from __future__ import annotations
 
-from typing import List, Tuple
-
 import pandas as pd
 
 from . import config
@@ -28,7 +26,7 @@ def add_seasonality(df: pd.DataFrame, week_col: str = config.WEEK_COLUMN) -> pd.
     return out
 
 
-def add_lags(df: pd.DataFrame, columns: List[str], lag: int = 4) -> Tuple[pd.DataFrame, List[str]]:
+def add_lags(df: pd.DataFrame, columns: list[str], lag: int = 4) -> tuple[pd.DataFrame, list[str]]:
     """Add ``<col>_lag{lag}`` columns and return (frame, new column names).
 
     The frame must be sorted chronologically by the caller. Rows with no history
@@ -47,7 +45,7 @@ def build_feature_matrix(
     df: pd.DataFrame,
     use_seasonality: bool = False,
     lag: int = 0,
-) -> Tuple[pd.DataFrame, pd.Series, List[str]]:
+) -> tuple[pd.DataFrame, pd.Series, list[str]]:
     """Return ``(X, y, feature_names)`` for the chosen configuration.
 
     * Base features are the climate columns (:data:`config.CLIMATE_COLUMNS`).

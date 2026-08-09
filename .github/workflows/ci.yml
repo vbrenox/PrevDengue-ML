@@ -25,14 +25,17 @@ jobs:
       - name: Install
         run: python -m pip install -e ".[dev]"
 
-      - name: Lint (byte-compile)
-        run: python -m compileall -q backend/prevdengue backend/scripts
+      - name: Lint (ruff)
+        run: |
+          ruff check backend/
+          ruff format --check backend/
 
-      - name: Test
-        run: python -m pytest -q
+      - name: Test (with coverage)
+        run: python -m pytest -q --cov=prevdengue --cov-report=term-missing
 
       - name: Pipeline smoke test (offline synthetic sample)
         run: |
           python backend/scripts/make_sample.py
           python backend/scripts/train_model.py
           python backend/scripts/tune_lag.py
+          python backend/scripts/evaluate_models.py

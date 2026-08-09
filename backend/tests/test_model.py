@@ -46,3 +46,17 @@ def test_classify_risk_boundaries():
 def test_risk_thresholds_are_ordered(sample_df):
     thresholds = model.compute_risk_thresholds(sample_df[config.TARGET])
     assert thresholds["attention"] <= thresholds["critical"]
+
+
+def test_prediction_interval_brackets_point(sample_df):
+    mdl, _, feats = model.train_serving(sample_df)
+    values = {"chuva_mm": 150, "umidade_pct": 90, "temp_c": 30, "semana_ano": 8}
+    point, low, high = model.prediction_interval(mdl, feats, values)
+    assert 0 <= low <= point <= high
+    assert all(isinstance(v, int) for v in (point, low, high))
+
+
+def test_train_records_baseline_comparison(sample_df):
+    _, metrics, _ = model.train_serving(sample_df)
+    assert metrics["baseline"]["type"] == "seasonal_naive"
+    assert "r2" in metrics["baseline"]["holdout"]

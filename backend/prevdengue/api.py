@@ -92,18 +92,34 @@ def _parse_inputs(payload: dict) -> dict:
         if name == "semana_ano":
             values[name] = min(53.0, max(1.0, number))  # epidemiological week
         else:
-            values[name] = max(0.0, number)              # non-negative climate
+            values[name] = max(0.0, number)  # non-negative climate
     return values
 
 
 def create_app() -> Flask:
-    """Application factory."""
-    app = Flask(__name__)
+    """Application factory.
+
+    When the ``frontend/`` directory is present it is served at ``/`` so a single
+    process (e.g. one container) delivers both the API and the dashboard on the
+    same origin — no CORS, no hard-coded API URL.
+    """
+    serve_frontend = config.FRONTEND_DIR.is_dir()
+    app = Flask(
+        __name__,
+        static_folder=str(config.FRONTEND_DIR) if serve_frontend else None,
+        static_url_path="",
+    )
     origins = config.env("PREVDENGUE_CORS_ORIGINS", "*")
-    CORS(app, resources={r"/*": {"origins": origins.split(",")}})
+    CORS(app, resources={r"/api/*": {"origins": origins.split(",")}})
 
     state = _State()
     state.load_or_bootstrap()
+
+    if serve_frontend:
+
+        @app.get("/")
+        def index():
+            return app.send_static_file("index.html")
 
     @app.get("/health")
     def health():
@@ -152,20 +168,19 @@ def create_app() -> Flask:
             values["semana_ano"] = _current_epi_week()
 
         if not any(name in values for name in config.CLIMATE_COLUMNS):
-            return jsonify(
-                {"success": False, "error": "Provide chuva, umidade and temp."}
-            ), 400
+            return jsonify({"success": False, "error": "Provide chuva, umidade and temp."}), 400
 
-        cases = model.predict(state.model, state.features, values)
+        cases, low, high = model.prediction_interval(state.model, state.features, values)
         thresholds = _thresholds(state)
         level = model.classify_risk(cases, thresholds)
 
-        logger.info("prediction=%s level=%s inputs=%s", cases, level, values)
+        logger.info("prediction=%s [%s-%s] level=%s inputs=%s", cases, low, high, level, values)
         return jsonify(
             {
                 "success": True,
                 "cases": cases,
                 "cases_formatted": f"{cases:,}",
+                "interval": {"low": low, "high": high},
                 "level": level,
                 "thresholds": thresholds,
                 "inputs": {name: values.get(name) for name in state.features},

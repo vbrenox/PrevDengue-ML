@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026
+
+Rigour, deployability and polish, on top of the honest 1.0.0 rebuild.
+
+### Added
+- **Model comparison** (`prevdengue/evaluation.py`, `scripts/evaluate_models.py`)
+  against a **seasonal-naive baseline**, ridge regression and gradient boosting —
+  with a saved report and chart. The trained model also records its margin over
+  the baseline in `metrics.json`.
+- **Prediction uncertainty**: an 80% interval from the forest's tree spread,
+  returned by `/api/predict` and shown in the dashboard and the PDF report.
+- **Docker**: `Dockerfile` + `docker-compose.yml` for a one-command run; Flask now
+  serves the dashboard at `/` so a single container is the whole app (gunicorn).
+- **Fully-offline dashboard**: Chart.js and jsPDF are vendored locally (no CDN);
+  added a favicon.
+- **Quality tooling**: `ruff` lint+format config, `pre-commit` hooks, coverage,
+  all wired into CI.
+- **Responsible-ML docs**: `docs/model-card.md`, `CITATION.cff`, `SECURITY.md`,
+  GitHub issue/PR templates.
+
+### Changed
+- READMEs (EN/PT) document Docker, the model comparison, uncertainty and the
+  offline dashboard.
+
 ## [1.0.0] — 2026
 
 First open-source, internationally-oriented release. This is a substantial,

@@ -1,0 +1,15 @@
+# One-command run:  docker compose up  ->  http://localhost:5000/
+services:
+  prevdengue:
+    build: .
+    image: prevdengue:latest
+    container_name: prevdengue
+    ports:
+      - "5000:5000"
+    environment:
+      # Same-origin by default; restrict if you expose the API separately.
+      - PREVDENGUE_CORS_ORIGINS=*
+    restart: unless-stopped
+    # Persist trained artifacts across restarts (optional):
+    # volumes:
+    #   - ./backend/artifacts:/app/backend/artifacts

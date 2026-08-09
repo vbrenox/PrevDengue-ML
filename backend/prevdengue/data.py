@@ -23,7 +23,6 @@ synthetic sample (see :mod:`prevdengue.sample`) via :func:`load_dataset`.
 from __future__ import annotations
 
 import io
-from typing import Optional
 
 import pandas as pd
 
@@ -91,8 +90,7 @@ def fetch_infodengue(
 
     if not frames:
         raise RuntimeError(
-            f"InfoDengue returned no rows for geocode {geocode} "
-            f"({start_year}-{end_year})."
+            f"InfoDengue returned no rows for geocode {geocode} ({start_year}-{end_year})."
         )
 
     raw = pd.concat(frames, ignore_index=True)
@@ -148,7 +146,11 @@ def fetch_nasa_power(
 
     weekly = (
         daily.groupby("semana_epi")
-        .agg(chuva_mm=("chuva_mm", "sum"), temp_c=("temp_c", "mean"), umidade_pct=("umidade_pct", "mean"))
+        .agg(
+            chuva_mm=("chuva_mm", "sum"),
+            temp_c=("temp_c", "mean"),
+            umidade_pct=("umidade_pct", "mean"),
+        )
         .reset_index()
     )
     return weekly.round({"chuva_mm": 1, "temp_c": 1, "umidade_pct": 1})
@@ -209,7 +211,7 @@ def load_dataset(prefer_real: bool = True) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # Optional extra signal: Rio Negro river level (ANA / HidroWeb)
 # --------------------------------------------------------------------------- #
-def prepare_river_levels(csv_path, save_to: Optional[object] = None) -> pd.DataFrame:
+def prepare_river_levels(csv_path, save_to: object | None = None) -> pd.DataFrame:
     """Parse an ANA/HidroWeb 'Cotas' export into weekly mean river level.
 
     Kept as an optional, documented feature source (flood pulse of the Rio Negro

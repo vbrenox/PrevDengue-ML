@@ -7,6 +7,6 @@ regression model to estimate weekly dengue notifications.
 Public, reproducible, and transparent about its limitations — see the README.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = ["__version__"]

@@ -7,8 +7,14 @@
 "use strict";
 
 const CONFIG = {
-    /* API base URL — override with window.PREVDENGUE_API if needed. */
-    api: (typeof window !== "undefined" && window.PREVDENGUE_API) || "http://127.0.0.1:5000",
+    /* API base URL. Priority:
+       1) window.PREVDENGUE_API override,
+       2) same origin when the page is served over http(s) (Flask/Docker deploy),
+       3) http://127.0.0.1:5000 fallback when opened directly as a file://. */
+    api: (typeof window !== "undefined" && window.PREVDENGUE_API)
+        || (typeof location !== "undefined" && location.protocol.startsWith("http")
+            ? location.origin
+            : "http://127.0.0.1:5000"),
 
     /* Medidor scale is derived from the model's critical threshold at runtime. */
     escalaMedidor: 1000,
@@ -41,6 +47,7 @@ const I18N = {
         "button.calculate": "Calcular previsão",
         "result.title": "Resultado da análise de regressão",
         "result.unit": "casos estimados",
+        "result.interval": "faixa provável (80%):",
         "result.awaiting": "aguardando entrada",
         "result.prompt": "Informe os parâmetros climáticos para gerar a projeção.",
         "pdf.button": "Baixar parecer PDF",
@@ -87,6 +94,7 @@ const I18N = {
         "button.calculate": "Calculate forecast",
         "result.title": "Regression analysis result",
         "result.unit": "estimated cases",
+        "result.interval": "likely range (80%):",
         "result.awaiting": "awaiting input",
         "result.prompt": "Enter the climate parameters to generate the projection.",
         "pdf.button": "Download PDF report",
@@ -148,6 +156,7 @@ const el = {
     niveis:     document.querySelectorAll("[data-nivel]"),
     relogio:    document.querySelector("[data-relogio]"),
     badge:      document.querySelector("[data-badge]"),
+    intervalo:  document.querySelector("[data-intervalo]"),
     marcaAtencao: document.querySelector('.medidor__marca[data-posicao="atencao"]'),
     marcaCritico: document.querySelector('.medidor__marca[data-posicao="critico"]')
 };
@@ -221,12 +230,13 @@ const Interface = {
     },
 
     renderizarResultado(res) {
-        App.lastResult = { casos: res.cases, level: res.level };
+        App.lastResult = { casos: res.cases, level: res.level, interval: res.interval };
         const ui = LEVEL_TO_UI[res.level] || LEVEL_TO_UI.normal;
         const cor = this.corDe(ui.corVar);
         document.documentElement.style.setProperty("--cor-ativa", cor);
 
         this.animarNumero(res.cases);
+        this.mostrarIntervalo(res.interval);
         const proporcao = Math.min((res.cases / CONFIG.escalaMedidor) * 100, 100);
         el.medidor.style.width = proporcao + "%";
         el.selo.textContent = t(ui.seloKey);
@@ -234,10 +244,17 @@ const Interface = {
         this.destacarNivel(ui.id);
     },
 
+    mostrarIntervalo(interval) {
+        el.intervalo.textContent = interval
+            ? `${t("result.interval")} ${fmt(interval.low)}–${fmt(interval.high)}`
+            : "";
+    },
+
     renderizarErro(mensagem) {
         App.lastResult = null;
         document.documentElement.style.setProperty("--cor-ativa", this.corDe("--cor-borda-forte"));
         el.numero.textContent = "--";
+        el.intervalo.textContent = "";
         el.medidor.style.width = "0";
         el.selo.textContent = t("selo.error");
         el.parecer.textContent = mensagem;
@@ -458,7 +475,11 @@ function exportarRelatorioPDF() {
     doc.text(pt ? "2. Projecao do modelo" : "2. Model projection", 14, 126);
     doc.setFont("helvetica", "normal");
     doc.text(`${pt ? "Casos estimados" : "Estimated cases"}: ${casos}`, 20, 136);
-    doc.text(`${pt ? "Classificacao" : "Classification"}: ${selo.toUpperCase()}`, 20, 144);
+    if (App.lastResult && App.lastResult.interval) {
+        const iv = App.lastResult.interval;
+        doc.text(`${pt ? "Faixa provavel (80%)" : "Likely range (80%)"}: ${fmt(iv.low)} - ${fmt(iv.high)}`, 20, 144);
+    }
+    doc.text(`${pt ? "Classificacao" : "Classification"}: ${selo.toUpperCase()}`, 20, 152);
 
     doc.setFont("helvetica", "bold");
     doc.text(pt ? "3. Diretriz operacional" : "3. Operational guidance", 14, 158);
@@ -507,6 +528,7 @@ function aplicarIdioma(lang) {
         const ui = LEVEL_TO_UI[App.lastResult.level] || LEVEL_TO_UI.normal;
         el.selo.textContent = t(ui.seloKey);
         el.parecer.textContent = t(ui.parecerKey);
+        Interface.mostrarIntervalo(App.lastResult.interval);
     }
     carregarSerie();
     try { localStorage.setItem("prevdengue.lang", App.lang); } catch (e) { /* ignore */ }

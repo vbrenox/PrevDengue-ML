@@ -32,12 +32,24 @@ Most student dengue demos quietly invent their climate data. This one does not:
 - **No target leakage.** Every feature is meteorological or calendar-based —
   never derived from the case count it predicts.
 - **Honest evaluation.** A chronological hold-out (train on the past, test on the
-  future) plus time-series cross-validation. Scores are written to
-  `metrics.json`; the dashboard reads them live instead of hard-coding a number.
-- **Fully reproducible & offline-friendly.** One command fetches real data; a
-  clearly-labelled synthetic sample lets everything run without internet.
+  future) plus time-series cross-validation, and an explicit comparison against a
+  **seasonal-naive baseline** — a model earns its place only by beating that.
+- **Uncertainty, not false precision.** Every prediction ships an 80% range from
+  the spread across the forest's trees, shown in the dashboard and the PDF.
+- **Fully reproducible & offline.** One command fetches real data; a clearly-
+  labelled synthetic sample and vendored JS libraries (no CDN) let everything —
+  pipeline, API and dashboard — run with no internet at all.
 
-## Quickstart (offline, ~1 minute)
+## Quickstart
+
+### Option A — Docker (one command)
+
+```bash
+docker compose up          # builds, trains on the synthetic sample, serves everything
+# then open http://localhost:5000/
+```
+
+### Option B — local (Python)
 
 No internet or API keys needed — uses the labelled synthetic sample.
 
@@ -48,11 +60,12 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 make setup            # install the package + dev tools
 make sample           # generate the offline synthetic dataset
 make train            # train the model, write artifacts/metrics.json
-make api              # serve the API at http://127.0.0.1:5000
+make api              # serve API + dashboard at http://127.0.0.1:5000
 ```
 
-Then open `frontend/index.html` in a browser (or serve it with any static
-server). The dashboard talks to the API on `localhost:5000`.
+Open **http://127.0.0.1:5000/** — Flask serves the dashboard on the same origin as
+the API. (You can also open `frontend/index.html` directly; it falls back to
+calling the API on `localhost:5000`.)
 
 ## Using real data
 
@@ -93,11 +106,20 @@ The three climate variables drive the vector's biology:
 | Mean temperature | °C | Speeds the vector's development and viral replication. |
 
 Add **seasonality** (week of year) and an optional **lag**, feed a
-`RandomForestRegressor`, and classify the result into a data-driven traffic-light
-(normal / attention / critical).
+`RandomForestRegressor`, attach an **80% uncertainty band**, and classify the
+result into a data-driven traffic-light (normal / attention / critical).
+
+The random forest is not assumed to be best — it is **compared** against a
+seasonal-naive baseline, ridge regression and gradient boosting on the same
+honest protocol (`make` target `python backend/scripts/evaluate_models.py`):
+
+<p align="center">
+  <img src="docs/model-comparison.png" width="620" alt="Model comparison (synthetic sample)">
+</p>
 
 - Architecture & API reference → [`docs/architecture.md`](docs/architecture.md)
 - Data sources & licensing → [`docs/data-sources.md`](docs/data-sources.md)
+- Model card (intended use, limitations, ethics) → [`docs/model-card.md`](docs/model-card.md)
 
 <p align="center">
   <img src="docs/sample-series.png" width="760" alt="Rainfall vs cases (synthetic sample)">
@@ -108,20 +130,22 @@ Add **seasonality** (week of year) and an optional **lag**, feed a
 ```
 prevdengue/
 ├── backend/
-│   ├── prevdengue/     config · data · features · model · sample · api
-│   ├── scripts/        CLI wrappers (fetch, train, tune_lag, chart, api …)
+│   ├── prevdengue/     config · data · features · model · baselines · evaluation · sample · api
+│   ├── scripts/        CLI wrappers (fetch, train, tune_lag, evaluate_models, chart, api …)
 │   ├── data/           raw · processed · sample (synthetic, committed)
 │   └── tests/          pytest suite
-├── frontend/           bilingual dashboard (HTML/CSS/JS · Chart.js · jsPDF)
-├── docs/               architecture, data sources, diagrams, images
-├── pyproject.toml · requirements*.txt · Makefile · .github/workflows/ci.yml
-└── README.md · README.pt-BR.md · CONTRIBUTING.md · CHANGELOG.md · LICENSE
+├── frontend/           bilingual dashboard + vendored JS (no CDN)
+├── docs/               architecture, data sources, model card, images
+├── Dockerfile · docker-compose.yml       one-command run
+├── pyproject.toml · requirements*.txt · Makefile · .pre-commit-config.yaml
+├── .github/            CI workflow, issue/PR templates
+└── README.md · README.pt-BR.md · CONTRIBUTING.md · CHANGELOG.md · CITATION.cff · LICENSE
 ```
 
 ## Tech stack
 
-Python · Flask · scikit-learn · pandas · NumPy · joblib · Matplotlib ·
-HTML5/CSS3/JS (ES6+) · Chart.js · jsPDF · GitHub Actions.
+Python · Flask · scikit-learn · pandas · NumPy · joblib · Matplotlib · gunicorn ·
+Docker · ruff · pytest · HTML5/CSS3/JS (ES6+) · Chart.js · jsPDF · GitHub Actions.
 
 ## Roadmap
 
@@ -129,8 +153,7 @@ HTML5/CSS3/JS (ES6+) · Chart.js · jsPDF · GitHub Actions.
 - Integrate the Rio Negro flood-pulse (ANA/HidroWeb) as an extra feature.
 - Serve the lagged forecasting model with rolling historical context.
 - Add more municipalities via their IBGE geocodes.
-- Model comparison (gradient boosting, Poisson/负binomial regression) and
-  probabilistic intervals.
+- Explore count models (Poisson / negative-binomial) and conformal intervals.
 
 ## Acknowledgements
 

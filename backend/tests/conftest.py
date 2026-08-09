@@ -7,7 +7,6 @@ so tests never touch the real ``backend/data`` or ``backend/artifacts`` folders.
 from __future__ import annotations
 
 import pytest
-
 from prevdengue import config, sample
 
 

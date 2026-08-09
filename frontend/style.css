@@ -442,6 +442,15 @@ body {
     margin-top: var(--esp-1);
 }
 
+.resultado__intervalo {
+    font-family: var(--fonte-dados);
+    font-size: .72rem;
+    color: var(--cor-texto-fraco);
+    margin-top: var(--esp-2);
+    font-variant-numeric: tabular-nums;
+    min-height: 1em;
+}
+
 .resultado__parecer {
     color: var(--cor-texto-suave);
     font-size: .88rem;

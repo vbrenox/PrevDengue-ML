@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PrevDengue</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
-    <!-- jsPDF for the executive PDF report -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- jsPDF for the executive PDF report (vendored locally — no CDN, works offline) -->
+    <script src="vendor/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -160,6 +161,7 @@
                 <div class="resultado__destaque" data-destaque>
                     <output class="resultado__numero" data-numero>0</output>
                     <span class="resultado__unidade" data-i18n="result.unit">casos estimados</span>
+                    <span class="resultado__intervalo" data-intervalo></span>
                 </div>
 
                 <div class="resultado__medidor">
@@ -234,7 +236,8 @@
         <p data-i18n="footer.note">Protótipo acadêmico &middot; Não representa informação epidemiológica oficial</p>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Libraries (vendored locally — no CDN, works offline) -->
+    <script src="vendor/chart.umd.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
